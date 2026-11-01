@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, lazy, Suspense } from "react";
 import Modal from "../../components/Modal.jsx";
 import Seo from "../../components/Seo.jsx";
 import Pagination from "../../components/Pagination.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
 import { useAdminFormModal } from "../../hooks/useAdminFormModal.js";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue.js";
@@ -16,6 +17,7 @@ import {
   fetchAllDesignNeedles,
   createDesign,
   updateDesign,
+  notifyNewDesign,
   deleteDesign,
   uploadProductImage,
   uploadDesignFile,
@@ -90,6 +92,7 @@ const tableColumns = [
 ];
 
 export default function Products() {
+  const { session } = useAuth();
   const { showToast } = useToast();
   const [designs, setDesigns] = useState([]);
   const [total, setTotal] = useState(0);
@@ -332,19 +335,35 @@ export default function Products() {
       thumbnail_url: form.thumbnail_url || null,
       design_file_url: form.design_file_url || null,
     };
-    const { error: err } = editingId
+    const { design: saved, error: err } = editingId
       ? await updateDesign(editingId, payload)
       : await createDesign(payload);
-    setSaving(false);
     if (err) {
+      setSaving(false);
       setError(err);
       showToast(err, { type: "error" });
       return;
     }
+
+    let savedMessage = editingId ? "Product updated." : "Product created.";
+    if (saved?.is_active && !saved.push_notified_at) {
+      const { data: push, error: pushErr } = await notifyNewDesign(
+        saved.id,
+        session?.access_token,
+      );
+      if (pushErr) {
+        showToast(`Saved, but app notification failed: ${pushErr}`, {
+          type: "error",
+          duration: 8000,
+        });
+      } else if (push?.sent) {
+        savedMessage += " App users notified.";
+      }
+    }
+
+    setSaving(false);
     closeModal();
-    showToast(editingId ? "Product updated." : "Product created.", {
-      type: "success",
-    });
+    showToast(savedMessage, { type: "success" });
     load();
   };
 

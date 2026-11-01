@@ -487,6 +487,17 @@ Requires `orders.status === "paid"` and ownership.
 |----------|-----|
 | `submit-admission` | Returns **410** — public admission intake disabled |
 | `razorpay-webhook` | Server-only (Razorpay → Supabase). Not called by apps |
+| `notify-new-design` | Admin web only — sends the “new design” push. Apps just subscribe to FCM topic `new_designs` |
+
+---
+
+## A11. Push notifications (new design)
+
+When an admin publishes a new design, the backend sends an FCM push to topic **`new_designs`**.
+Apps only need Firebase Messaging + `subscribeToTopic('new_designs')` and should open the design
+using `data.slug` (`data.type == "new_design"`). No token registration with Supabase.
+
+Full setup, payload, and testing: [`FLUTTER_PUSH_NOTIFICATIONS.md`](./FLUTTER_PUSH_NOTIFICATIONS.md).
 
 ---
 
@@ -890,6 +901,7 @@ Use Edge Function `admin-credit-wallet` only (not direct balance updates).
 | `claim-free-order` | User | Free checkout + downloads |
 | `request-order-download-url` | User | Refresh download links |
 | `admin-credit-wallet` | Admin | Credit user wallet |
+| `notify-new-design` | Admin | Push “new design” to FCM topic `new_designs` (web admin calls it) |
 
 ---
 

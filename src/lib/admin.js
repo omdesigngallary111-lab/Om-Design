@@ -544,6 +544,22 @@ export async function updateDesign(id, payload) {
 }
 
 /**
+ * Sends the "new design" push to the Flutter apps (FCM topic).
+ * Safe to call on every save: the Edge Function only sends once per design,
+ * and only while it is active — otherwise it returns sent: false + skipped_reason.
+ */
+export async function notifyNewDesign(designId, accessToken) {
+  if (!supabase) return { data: null, error: NOT_CONFIGURED_ERROR }
+  try {
+    const { callEdgeFunction } = await import('./razorpay.js')
+    const data = await callEdgeFunction('notify-new-design', { design_id: designId }, accessToken)
+    return { data, error: null }
+  } catch (err) {
+    return { data: null, error: err instanceof Error ? err.message : 'Failed to send notification' }
+  }
+}
+
+/**
  * Hard-delete when the design was never ordered.
  * If any order / order_item references it, soft-deactivate instead —
  * purchase history and re-downloads must keep working.
