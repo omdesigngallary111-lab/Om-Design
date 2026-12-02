@@ -575,16 +575,29 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  /* Keep the field size fixed; clip the magnified signature to this slot. */
+  overflow: hidden;
 }
 
 .admission-print-root .signature-field.inline-label .signature-line {
   margin-bottom: 0;
 }
 
+/*
+ * Signature pad exports a large canvas with lots of white padding, so a plain
+ * object-fit shrink makes the ink tiny. Magnify inside the same 10mm × 48mm
+ * slot (no layout growth). multiply hides the white pad against the page.
+ */
 .admission-print-root .signature-line img {
-  max-height: 9mm;
-  max-width: 55mm;
+  max-height: none;
+  max-width: none;
+  height: 100%;
+  width: 100%;
   object-fit: contain;
+  object-position: center center;
+  transform: scale(2.4);
+  transform-origin: center center;
+  mix-blend-mode: multiply;
 }
 
 /* ---------- Cut + matched tear-off bands (page 1 + page 2) ---------- */
