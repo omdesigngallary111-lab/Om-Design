@@ -46,6 +46,33 @@ function findInkBounds(ctx, width, height) {
   }
 }
 
+/** Push soft gray stroke pixels toward solid black; leave transparent bg alone. */
+function darkenInk(ctx, width, height) {
+  const img = ctx.getImageData(0, 0, Math.floor(width), Math.floor(height))
+  const { data } = img
+  for (let i = 0; i < data.length; i += 4) {
+    const a = data[i + 3]
+    if (a < 8) continue
+    const r = data[i]
+    const g = data[i + 1]
+    const b = data[i + 2]
+    // Skip near-white leftovers from the pad background.
+    if (r > 248 && g > 248 && b > 248) {
+      data[i + 3] = 0
+      continue
+    }
+    // Darken midtones harder so thin anti-aliased edges stay visible in print.
+    const lum = (r + g + b) / 3
+    const t = Math.min(1, Math.max(0, (245 - lum) / 245))
+    const ink = Math.round(255 * (1 - Math.pow(t, 0.55)))
+    data[i] = ink
+    data[i + 1] = ink
+    data[i + 2] = ink
+    data[i + 3] = Math.min(255, Math.round(a * (0.75 + 0.25 * t) + 40 * t))
+  }
+  ctx.putImageData(img, 0, 0)
+}
+
 export default function SignatureFitImage({ src, alt = '' }) {
   const wrapRef = useRef(null)
   const canvasRef = useRef(null)
@@ -99,7 +126,14 @@ export default function SignatureFitImage({ src, alt = '' }) {
       const dx = (w - dw) / 2
       const dy = Math.max(0, h - dh)
 
+      // Draw cropped ink, then push soft gray anti-alias toward solid black
+      // so print/PDF strokes read like pen ink (helps existing signatures too).
+      ctx.imageSmoothingEnabled = true
+      ctx.imageSmoothingQuality = 'high'
       ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh)
+      // Darken in device pixels (full buffer), not CSS space.
+      ctx.setTransform(1, 0, 0, 1, 0, 0)
+      darkenInk(ctx, canvas.width, canvas.height)
     }
 
     img.onload = paint

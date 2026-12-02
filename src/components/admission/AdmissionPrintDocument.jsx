@@ -48,6 +48,15 @@ function computeTotal(installments) {
   return installments.reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
 }
 
+/** Inner clip keeps fee rows fixed-height even when received_by is long. */
+function FeeCell({ children, className = "" }) {
+  return (
+    <div className={`fee-cell-clip${className ? ` ${className}` : ""}`}>
+      {children}
+    </div>
+  );
+}
+
 function FeeTable({ installments, labels, tableClass = "fee-table" }) {
   const cols = installmentColumns(installments);
   const total = computeTotal(installments);
@@ -56,27 +65,45 @@ function FeeTable({ installments, labels, tableClass = "fee-table" }) {
     <table className={tableClass}>
       <thead>
         <tr>
-          <th>{labels.date}</th>
+          <th>
+            <FeeCell className="fee-cell-label">{labels.date}</FeeCell>
+          </th>
           {cols.map((row, i) => (
-            <th key={row.id ?? `d-${i}`}>{formatDate(row.installment_date)}</th>
+            <th key={row.id ?? `d-${i}`}>
+              <FeeCell>{formatDate(row.installment_date)}</FeeCell>
+            </th>
           ))}
-          <th>{labels.total}</th>
+          <th>
+            <FeeCell>{labels.total}</FeeCell>
+          </th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td className="row-label">{labels.installmentAmount}</td>
+          <td className="row-label">
+            <FeeCell className="fee-cell-label">{labels.installmentAmount}</FeeCell>
+          </td>
           {cols.map((row, i) => (
-            <td key={`a-${row.id ?? i}`}>{formatAmount(row.amount)}</td>
+            <td key={`a-${row.id ?? i}`}>
+              <FeeCell>{formatAmount(row.amount)}</FeeCell>
+            </td>
           ))}
-          <td>{total > 0 ? formatAmount(total) : ""}</td>
+          <td>
+            <FeeCell>{total > 0 ? formatAmount(total) : ""}</FeeCell>
+          </td>
         </tr>
         <tr>
-          <td className="row-label">{labels.installmentReceived}</td>
+          <td className="row-label">
+            <FeeCell className="fee-cell-label">{labels.installmentReceived}</FeeCell>
+          </td>
           {cols.map((row, i) => (
-            <td key={`s-${row.id ?? i}`}>{row.received_by ?? ""}</td>
+            <td key={`s-${row.id ?? i}`}>
+              <FeeCell>{row.received_by ?? ""}</FeeCell>
+            </td>
           ))}
-          <td />
+          <td>
+            <FeeCell />
+          </td>
         </tr>
       </tbody>
     </table>

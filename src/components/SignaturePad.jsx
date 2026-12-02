@@ -24,8 +24,9 @@ export default function SignaturePad({
     ctx.scale(dpr, dpr);
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "#1a1418";
-    ctx.lineWidth = 2;
+    // Solid black + slightly thicker stroke so print/PDF ink stays sharp.
+    ctx.strokeStyle = "#000000";
+    ctx.lineWidth = 2.75;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
   }, []);

@@ -512,9 +512,38 @@
 .admission-print-root .rules-fee-table td {
   border: 1px solid var(--form-border);
   height: 10mm;
-  padding: 1.5mm;
+  max-height: 10mm;
+  padding: 0.8mm 1mm;
   text-align: center;
   vertical-align: middle;
+  overflow: hidden;
+}
+
+/*
+ * Table cells ignore max-height when content wraps. Clip inside a fixed
+ * inner box so long "received_by" text cannot grow the row / push the
+ * student signature down.
+ */
+.admission-print-root .fee-cell-clip {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 8mm;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.15;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.admission-print-root .fee-cell-clip.fee-cell-label {
+  text-align: left;
+  font-size: 10px;
+  font-weight: bold;
 }
 
 .admission-print-root .fee-table th:first-child,
@@ -917,6 +946,12 @@
 .admission-print-root .rules-fee-table th,
 .admission-print-root .rules-fee-table td {
   height: 8.5mm;
+  max-height: 8.5mm;
+}
+
+.admission-print-root .rules-fee-table .fee-cell-clip {
+  max-height: 6.5mm;
+  font-size: 10px;
 }
 
 /* ---------- Preview / PDF export ---------- */
