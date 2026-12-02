@@ -18,18 +18,22 @@ function waitForImages(root) {
   )
 }
 
-/** Wait until Aadhaar canvas slots have finished contain-fit painting. */
-function waitForAadhaarCanvases(root, timeoutMs = 4000) {
-  const canvases = [...root.querySelectorAll('.aadhaar-fit-canvas')]
+/** Wait until fit canvases (Aadhaar / signature) have finished painting. */
+function waitForFitCanvases(root, timeoutMs = 4000) {
+  const canvases = [
+    ...root.querySelectorAll('.aadhaar-fit-canvas, .signature-fit-canvas'),
+  ]
   if (canvases.length === 0) return Promise.resolve()
 
   return new Promise((resolve) => {
     const started = Date.now()
 
     const check = () => {
-      const ready = canvases.every(
-        (c) => c.dataset.aadhaarReady === '1' && c.width > 0 && c.height > 0,
-      )
+      const ready = canvases.every((c) => {
+        const ok =
+          c.dataset.aadhaarReady === '1' || c.dataset.signatureReady === '1'
+        return ok && c.width > 0 && c.height > 0
+      })
       if (ready || Date.now() - started > timeoutMs) {
         resolve()
         return
@@ -74,7 +78,7 @@ export async function downloadAdmissionPdf(element, filename) {
 
   await waitForFonts()
   await waitForImages(element)
-  await waitForAadhaarCanvases(element)
+  await waitForFitCanvases(element)
 
   const host = element.closest('.admission-pdf-export')
   const prev = host

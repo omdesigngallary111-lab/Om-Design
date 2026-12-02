@@ -7,6 +7,7 @@ import {
 import { LOGO_SRC } from "../../data/studio.js";
 import FormNumberValue from "./FormNumberValue.jsx";
 import AadhaarFitImage from "./AadhaarFitImage.jsx";
+import SignatureFitImage from "./SignatureFitImage.jsx";
 import "./admission-print.css";
 
 const GU_DIGITS = ["૦", "૧", "૨", "૩", "૪", "૫", "૬", "૭", "૮", "૯"];
@@ -267,7 +268,7 @@ export default function AdmissionPrintDocument({
                 <span>{t.studentSignature}</span>
                 <div className="signature-line">
                   {signatureUrl ? (
-                    <img src={signatureUrl} alt="" crossOrigin="anonymous" />
+                    <SignatureFitImage src={signatureUrl} alt="" />
                   ) : null}
                 </div>
               </div>
@@ -336,7 +337,7 @@ export default function AdmissionPrintDocument({
                 <span>{t.studentSignature}</span>
                 <div className="signature-line">
                   {signatureUrl ? (
-                    <img src={signatureUrl} alt="" crossOrigin="anonymous" />
+                    <SignatureFitImage src={signatureUrl} alt="" />
                   ) : null}
                 </div>
               </div>
